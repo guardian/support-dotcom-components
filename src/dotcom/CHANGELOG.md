@@ -1,5 +1,11 @@
 # @guardian/support-dotcom-components
 
+## 12.3.0
+
+### Minor Changes
+
+- 164c9bb: Add optional uuid field to tracking model
+
 ## 12.2.2
 
 ### Patch Changes
