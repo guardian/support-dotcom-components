@@ -1,5 +1,11 @@
 # @guardian/support-dotcom-components
 
+## 12.4.0
+
+### Minor Changes
+
+- 0ac6a5d: Add colour themes to the inline1 supporter revenue model
+
 ## 12.3.0
 
 ### Minor Changes
