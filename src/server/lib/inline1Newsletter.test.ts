@@ -14,6 +14,7 @@ describe('getInline1Variant', () => {
         name: 'newsletter',
         uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
         bidScore: 1,
+        budget: 100,
         message: {
             type: 'Inline1NewsletterMessage',
             newsletterId: 'the-stakes',
@@ -219,6 +220,7 @@ describe('getInline1Variant', () => {
             uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
             message,
             bidScore: 0 as const,
+            budget: 0,
         };
 
         expect(getInline1Variant(otherVariant, toMap(newsletter))).toBe(otherVariant);
@@ -244,5 +246,18 @@ describe('inline1VariantSchema', () => {
 
     it.each([-1, '1', null])('rejects invalid bidScore %s', (bidScore) => {
         expect(inline1VariantSchema.safeParse({ ...variant, bidScore }).success).toBe(false);
+    });
+
+    it('accepts a variant without a budget', () => {
+        expect(inline1VariantSchema.parse(variant)).toEqual(variant);
+    });
+
+    it.each([0, 0.5, 100])('preserves a budget of %s', (budget) => {
+        const input = { ...variant, budget };
+        expect(inline1VariantSchema.parse(input)).toEqual(input);
+    });
+
+    it.each([-1, '100', null, NaN, Infinity, -Infinity])('rejects invalid budget %s', (budget) => {
+        expect(inline1VariantSchema.safeParse({ ...variant, budget }).success).toBe(false);
     });
 });

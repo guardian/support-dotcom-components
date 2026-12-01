@@ -73,6 +73,7 @@ export const inline1VariantSchema = z.object({
     uuid: z.uuid(),
     message: inline1MessageSchema,
     bidScore: z.number().nonnegative().optional(),
+    budget: z.number().nonnegative().optional(),
 });
 
 export const inline1PropsSchema = z.object({

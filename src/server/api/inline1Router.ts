@@ -28,6 +28,7 @@ interface Inline1DataResponse {
         };
         meta: TestTracking;
         bid: string;
+        budget?: number;
     };
 }
 
@@ -102,6 +103,7 @@ export const buildInline1Router = (
                 },
                 meta: testTracking,
                 bid: finalBidPrice.toFixed(2),
+                budget: inline1Variant.budget,
             },
         };
     };
