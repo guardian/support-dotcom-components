@@ -1,5 +1,11 @@
 # @guardian/support-dotcom-components
 
+## 12.4.1
+
+### Patch Changes
+
+- 21e6170: Use the European support region for the Canary Islands.
+
 ## 12.4.0
 
 ### Minor Changes
