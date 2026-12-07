@@ -420,6 +420,7 @@ export const selectBannerTest = async ({
             (await matchesMParticleAudience(
                 getMParticleProfile,
                 test.mParticleAudience ?? undefined,
+                test.mParticleExcludeAudience ?? undefined,
             )) &&
             (await matchesMParticleTemplates(
                 getMParticleProfile,
