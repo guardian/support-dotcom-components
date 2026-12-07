@@ -1,5 +1,5 @@
-import { readerRevenueRegionFromCountryCode } from './bannerSelection';
 import { bannerTestFromToolSchema } from '../../../shared/types/abTests/banner';
+import { readerRevenueRegionFromCountryCode } from './bannerSelection';
 
 const bannerTestConfig = {
     channel: 'Banner1',
