@@ -182,6 +182,8 @@ export const buildAuxiaProxyRouter = (
                     return;
                 }
 
+                // Use server receipt time instead of trusting a client-supplied timestamp.
+                const interactionTimeMicros = Date.now() * 1000;
                 await callAuxiaLogTreatmentInteration(
                     config.apiKey,
                     config.projectId,
@@ -190,7 +192,7 @@ export const buildAuxiaProxyRouter = (
                     claims.treatmentId,
                     claims.surface,
                     interactionType,
-                    Date.now() * 1000,
+                    interactionTimeMicros,
                     actionName,
                 );
                 res.locals.auxiaTreatmentId = claims.treatmentId;

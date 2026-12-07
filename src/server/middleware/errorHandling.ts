@@ -20,6 +20,7 @@ export const errorHandling = (
 
     logger.error({
         message,
+        statusCode,
         stack: error.stack,
         body: req.body,
         path: req.path,
