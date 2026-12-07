@@ -95,6 +95,7 @@ export const bannerTestFromToolSchema = testSchema.extend({
         })
         .optional(),
     frontsOnly: z.boolean().optional(),
+    mParticleExcludeAudience: z.number().nullish(),
     mParticleTemplates: z.array(z.string()).optional(),
 });
 
