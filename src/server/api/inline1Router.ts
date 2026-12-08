@@ -125,7 +125,11 @@ export const buildInline1Router = (
                 const response = await buildInline1Data(targeting, req, fetchProfile);
 
                 // for response logging
-                res.locals.didRenderInline1 = !!response.data;
+                res.locals.inline1Response = response.data && {
+                    bid: response.data.bid,
+                    abTestName: response.data.meta.abTestName,
+                    abTestVariant: response.data.meta.abTestVariant,
+                };
                 const { mParticleProfileStatus, mParticleProfileSource } = mParticleLogging();
                 res.locals.hasAuthorization = !!authHeader;
                 res.locals.gotMParticleProfile = mParticleProfileStatus === 'found';
