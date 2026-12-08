@@ -160,6 +160,88 @@ describe('selectBannerTest', () => {
             expect(result?.test.name).toBe('test');
         });
 
+        it('does not select a banner for a member of its excluded mParticle audience', async () => {
+            const result = await selectBannerTest({
+                targeting: {
+                    ...targeting,
+                    weeklyArticleHistory: [{ week: 18330, count: 6 }],
+                },
+                userDeviceType,
+                tests: [{ ...test, mParticleAudience: 99999, mParticleExcludeAudience: 88888 }],
+                bannerDeployTimes,
+                enableHardcodedBannerTests,
+                enableScheduledDeploys,
+                banditData,
+                getMParticleProfile: () =>
+                    Promise.resolve({
+                        user_attributes: {},
+                        audience_memberships: [
+                            { audience_id: 99999, audience_name: 'included audience' },
+                            { audience_id: 88888, audience_name: 'excluded audience' },
+                        ],
+                    }),
+                now,
+                forcedTestVariant: undefined,
+                checkAuxiaSuppression,
+            });
+
+            expect(result).toBeNull();
+        });
+
+        it('selects a banner for a member of the inclusion audience outside the excluded audience', async () => {
+            const result = await selectBannerTest({
+                targeting: {
+                    ...targeting,
+                    weeklyArticleHistory: [{ week: 18330, count: 6 }],
+                },
+                userDeviceType,
+                tests: [{ ...test, mParticleAudience: 99999, mParticleExcludeAudience: 88888 }],
+                bannerDeployTimes,
+                enableHardcodedBannerTests,
+                enableScheduledDeploys,
+                banditData,
+                getMParticleProfile: () =>
+                    Promise.resolve({
+                        user_attributes: {},
+                        audience_memberships: [
+                            { audience_id: 99999, audience_name: 'included audience' },
+                        ],
+                    }),
+                now,
+                forcedTestVariant: undefined,
+                checkAuxiaSuppression,
+            });
+
+            expect(result?.test.name).toBe('test');
+        });
+
+        it('does not select a banner for a profile outside its inclusion audience', async () => {
+            const result = await selectBannerTest({
+                targeting: {
+                    ...targeting,
+                    weeklyArticleHistory: [{ week: 18330, count: 6 }],
+                },
+                userDeviceType,
+                tests: [{ ...test, mParticleAudience: 99999, mParticleExcludeAudience: 88888 }],
+                bannerDeployTimes,
+                enableHardcodedBannerTests,
+                enableScheduledDeploys,
+                banditData,
+                getMParticleProfile: () =>
+                    Promise.resolve({
+                        user_attributes: {},
+                        audience_memberships: [
+                            { audience_id: 77777, audience_name: 'other audience' },
+                        ],
+                    }),
+                now,
+                forcedTestVariant: undefined,
+                checkAuxiaSuppression,
+            });
+
+            expect(result).toBeNull();
+        });
+
         it('uses NewsletterBanner as the module name for newsletter tests', async () => {
             const result = await selectBannerTest({
                 targeting: {

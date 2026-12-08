@@ -198,19 +198,27 @@ export const filterTestsForSensitiveContent = <T extends { name: string }>(
 export const matchesMParticleAudience = async (
     getMParticleProfile: () => Promise<MParticleProfile | undefined>,
     mParticleAudience?: number,
+    mParticleExcludeAudience?: number,
 ): Promise<boolean> => {
-    if (mParticleAudience) {
-        // User must be in the mParticle audience segment
-        const mParticleProfile = await getMParticleProfile();
-        if (mParticleProfile) {
-            const audience = mParticleProfile.audience_memberships.find(
-                ({ audience_id }) => audience_id === mParticleAudience,
-            );
-            return !!audience;
-        } else {
-            return false;
-        }
-    } else {
+    const hasInclusionAudience = mParticleAudience !== undefined;
+    const hasExclusionAudience = mParticleExcludeAudience !== undefined;
+
+    if (!hasInclusionAudience && !hasExclusionAudience) {
         return true;
     }
+
+    const mParticleProfile = await getMParticleProfile();
+    if (!mParticleProfile) {
+        return !hasInclusionAudience;
+    }
+
+    const audienceMemberships = mParticleProfile.audience_memberships;
+    const matchesInclusion =
+        !hasInclusionAudience ||
+        audienceMemberships.some(({ audience_id }) => audience_id === mParticleAudience);
+    const matchesExclusion =
+        !hasExclusionAudience ||
+        !audienceMemberships.some(({ audience_id }) => audience_id === mParticleExcludeAudience);
+
+    return matchesInclusion && matchesExclusion;
 };

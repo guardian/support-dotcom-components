@@ -296,9 +296,11 @@ describe('consentStatusMatches', () => {
 
 describe('matchesMParticleAudience', () => {
     it('should return true if test does not have mParticleAudience', async () => {
-        const getMParticleProfile = () => Promise.resolve(undefined);
+        const getMParticleProfile = jest.fn(() => Promise.resolve(undefined));
         const result = await matchesMParticleAudience(getMParticleProfile, undefined);
+
         expect(result).toBe(true);
+        expect(getMParticleProfile).not.toHaveBeenCalled();
     });
 
     it('should return true if test has mParticleAudience and user is in the target audience', async () => {
@@ -334,6 +336,82 @@ describe('matchesMParticleAudience', () => {
                 audience_memberships: [],
             });
         const result = await matchesMParticleAudience(getMParticleProfile, 99999);
+        expect(result).toBe(false);
+    });
+
+    it('should return false if the user is in the excluded audience', async () => {
+        const getMParticleProfile = () =>
+            Promise.resolve({
+                user_attributes: {},
+                audience_memberships: [{ audience_id: 99999, audience_name: 'excluded audience' }],
+            });
+        const result = await matchesMParticleAudience(getMParticleProfile, undefined, 99999);
+
+        expect(result).toBe(false);
+    });
+
+    it('should return true if the user is not in the excluded audience', async () => {
+        const getMParticleProfile = () =>
+            Promise.resolve({
+                user_attributes: {},
+                audience_memberships: [{ audience_id: 12345, audience_name: 'other audience' }],
+            });
+        const result = await matchesMParticleAudience(getMParticleProfile, undefined, 99999);
+
+        expect(result).toBe(true);
+    });
+
+    it('should return true if only the exclusion audience is configured and the profile is undefined', async () => {
+        const getMParticleProfile = () => Promise.resolve(undefined);
+        const result = await matchesMParticleAudience(getMParticleProfile, undefined, 99999);
+
+        expect(result).toBe(true);
+    });
+
+    it('should require inclusion membership and exclusion non-membership when both audiences are configured', async () => {
+        const getMParticleProfile = () =>
+            Promise.resolve({
+                user_attributes: {},
+                audience_memberships: [
+                    { audience_id: 99999, audience_name: 'included audience' },
+                    { audience_id: 88888, audience_name: 'excluded audience' },
+                ],
+            });
+        const result = await matchesMParticleAudience(getMParticleProfile, 99999, 88888);
+
+        expect(result).toBe(false);
+    });
+
+    it('should allow a member of the inclusion audience who is not in the exclusion audience', async () => {
+        const getMParticleProfile = () =>
+            Promise.resolve({
+                user_attributes: {},
+                audience_memberships: [{ audience_id: 99999, audience_name: 'included audience' }],
+            });
+        const result = await matchesMParticleAudience(getMParticleProfile, 99999, 88888);
+
+        expect(result).toBe(true);
+    });
+
+    it('should reject a profile outside the inclusion audience when both audiences are configured', async () => {
+        const getMParticleProfile = () =>
+            Promise.resolve({
+                user_attributes: {},
+                audience_memberships: [{ audience_id: 77777, audience_name: 'other audience' }],
+            });
+        const result = await matchesMParticleAudience(getMParticleProfile, 99999, 88888);
+
+        expect(result).toBe(false);
+    });
+
+    it('should never match when inclusion and exclusion IDs are equal', async () => {
+        const getMParticleProfile = () =>
+            Promise.resolve({
+                user_attributes: {},
+                audience_memberships: [{ audience_id: 99999, audience_name: 'same audience' }],
+            });
+        const result = await matchesMParticleAudience(getMParticleProfile, 99999, 99999);
+
         expect(result).toBe(false);
     });
 });

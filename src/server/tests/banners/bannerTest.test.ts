@@ -1,4 +1,41 @@
+import { bannerTestFromToolSchema } from '../../../shared/types/abTests/banner';
 import { readerRevenueRegionFromCountryCode } from './bannerSelection';
+
+const bannerTestConfig = {
+    channel: 'Banner1',
+    name: 'test-banner',
+    status: 'Draft',
+    priority: 0,
+    userCohort: 'Everyone',
+    contextTargeting: { tagIds: [], sectionIds: [], excludedTagIds: [], excludedSectionIds: [] },
+    variants: [],
+};
+
+describe('bannerTestFromToolSchema mParticle exclusion audience', () => {
+    it('accepts a numeric exclusion audience ID', () => {
+        const parsed = bannerTestFromToolSchema.parse({
+            ...bannerTestConfig,
+            mParticleExcludeAudience: 123,
+        });
+
+        expect(parsed.mParticleExcludeAudience).toBe(123);
+    });
+
+    it('accepts an absent exclusion audience ID', () => {
+        const parsed = bannerTestFromToolSchema.parse(bannerTestConfig);
+
+        expect(parsed).not.toHaveProperty('mParticleExcludeAudience');
+    });
+
+    it('accepts a null exclusion audience ID', () => {
+        const parsed = bannerTestFromToolSchema.parse({
+            ...bannerTestConfig,
+            mParticleExcludeAudience: null,
+        });
+
+        expect(parsed.mParticleExcludeAudience).toBeNull();
+    });
+});
 
 describe('readerRevenueRegionFromCountryCode', () => {
     it('should return a region', () => {
