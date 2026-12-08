@@ -16,6 +16,7 @@ type LoggingLocals = {
     mParticleProfileSource?: string;
     auxiaBannerSuppressionStatus?: string;
     signInGateType?: string;
+    inline1Response?: Record<string, unknown>;
 };
 
 export const logging = (
@@ -49,6 +50,7 @@ export const logging = (
             mParticleProfileSource: res.locals.mParticleProfileSource,
             auxiaBannerSuppressionStatus: res.locals.auxiaBannerSuppressionStatus,
             signInGateType: res.locals.signInGateType,
+            inline1Response: res.locals.inline1Response,
         });
     });
     next();
