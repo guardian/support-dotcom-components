@@ -20,7 +20,7 @@ const inline1ImageSchema = z.object({
 
 export const inline1SupportMessageSchema = z.object({
     type: z.literal('Inline1SupportMessage'),
-    heading: z.string(),
+    heading: z.string().optional(),
     body: z.string(),
     primaryCta: ctaSchema,
     image: inline1ImageSchema.optional(),
