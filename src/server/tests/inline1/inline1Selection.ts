@@ -92,7 +92,7 @@ export const selectBestTest = async (
             correctSignedInStatus(isSignedIn, signedInStatus) &&
             pageContextMatches(pageContext, contextTargeting) &&
             consentStatusMatches(hasConsented, consentStatus) &&
-            withinMaxViews(test, targeting.viewLog ?? []) &&
+            withinMaxViews(test, targeting.viewLog ?? [], now) &&
             (await matchesMParticleAudience(
                 getMParticleProfile,
                 test.mParticleAudience ?? undefined,
