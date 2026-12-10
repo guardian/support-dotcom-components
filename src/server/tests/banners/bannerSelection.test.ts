@@ -1989,7 +1989,7 @@ describe('selectBannerTest', () => {
             expect(result?.variant.isCollapsible).toBe(false);
         });
 
-        it.each(['Article', 'LiveBlog'] as const)(
+        it.each(['Article', 'LiveBlog', 'Interactive', 'Gallery'] as const)(
             'skips an explicit two-step mode for %s when two-step is not allowed',
             async (contentType) => {
                 const result = await selectForStepMode('TwoStep', contentType);
@@ -1998,7 +1998,7 @@ describe('selectBannerTest', () => {
             },
         );
 
-        it.each(['Article', 'LiveBlog'] as const)(
+        it.each(['Article', 'LiveBlog', 'Interactive', 'Gallery'] as const)(
             'converts an adaptive two-step banner to one-step for %s when two-step is not allowed',
             async (contentType) => {
                 const result = await selectForStepMode('TwoStepIfAllowed', contentType);
@@ -2139,22 +2139,25 @@ describe('selectBannerTest', () => {
             expect(result?.test.name).toBe('2-step-test');
         });
 
-        it('does not skip 2-step test for non-GB mobile on fronts', async () => {
-            const result = await selectBannerTest({
-                targeting: { ...baseTargeting, countryCode: 'US', contentType: 'Network Front' },
-                userDeviceType: 'iOS',
-                tests: [twoStepTest],
-                bannerDeployTimes,
-                enableHardcodedBannerTests,
-                enableScheduledDeploys,
-                banditData,
-                getMParticleProfile,
-                now,
-                forcedTestVariant: undefined,
-                checkAuxiaSuppression,
-            });
-            expect(result?.test.name).toBe('2-step-test');
-        });
+        it.each(['Network Front', 'Section', 'Tag'])(
+            'does not skip 2-step test for non-GB mobile on %s',
+            async (contentType) => {
+                const result = await selectBannerTest({
+                    targeting: { ...baseTargeting, countryCode: 'US', contentType },
+                    userDeviceType: 'iOS',
+                    tests: [twoStepTest],
+                    bannerDeployTimes,
+                    enableHardcodedBannerTests,
+                    enableScheduledDeploys,
+                    banditData,
+                    getMParticleProfile,
+                    now,
+                    forcedTestVariant: undefined,
+                    checkAuxiaSuppression,
+                });
+                expect(result?.test.name).toBe('2-step-test');
+            },
+        );
 
         it('does not skip non-2-step tests for non-GB mobile on articles', async () => {
             const nonTwoStepTest: BannerTest = {
