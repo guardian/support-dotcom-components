@@ -1,5 +1,15 @@
 # @guardian/support-dotcom-components
 
+## 12.5.0
+
+### Minor Changes
+
+- a5fc072: Make heading optional in the inline1 support message model
+
+### Patch Changes
+
+- 2fd8486: Sign Auxia treatment data and validate interaction events against the returned treatment.
+
 ## 12.4.1
 
 ### Patch Changes
