@@ -18,6 +18,7 @@ export const inline1TestFromToolSchema = testSchema.extend({
     alwaysAsk: z.boolean(),
     maxViews: maxViewsSchema.optional(),
     useLocalViewLog: z.boolean(),
+    mParticleExcludeAudience: z.number().nullish(),
 });
 export type Inline1TestFromTool = z.infer<typeof inline1TestFromToolSchema>;
 
