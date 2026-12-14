@@ -96,6 +96,7 @@ export const selectBestTest = async (
             (await matchesMParticleAudience(
                 getMParticleProfile,
                 test.mParticleAudience ?? undefined,
+                test.mParticleExcludeAudience ?? undefined,
             ))
         ) {
             const selectedVariant: Inline1Variant = selectVariantUsingMVT(test, targeting.mvtId);
