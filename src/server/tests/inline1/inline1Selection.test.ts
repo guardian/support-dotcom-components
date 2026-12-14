@@ -405,7 +405,11 @@ describe('selectBestTest', () => {
 
 describe('mParticle audience targeting', () => {
     const testWithoutAudience = { ...testDefault };
-    const testWithAudience = { ...testDefault, mParticleAudience: 100 };
+    const testWithAudience = {
+        ...testDefault,
+        mParticleAudience: 100,
+        mParticleExcludeAudience: 500,
+    };
 
     it('returns test if no audience targeting is set on test', async () => {
         const got = await selectBestTest(
@@ -432,7 +436,7 @@ describe('mParticle audience targeting', () => {
     it('returns null if the targeted audience and the user profile do not match', async () => {
         const nonMatchingProfile = () =>
             Promise.resolve({
-                audience_memberships: [{ audience_id: 700, audience_name: 'test_1' }],
+                audience_memberships: [{ audience_id: 700, audience_name: 'nonmatching_audience' }],
             });
 
         const got = await selectBestTest(
@@ -448,7 +452,7 @@ describe('mParticle audience targeting', () => {
     it('returns test if the audience and the user profile match', async () => {
         const matchingProfile = () =>
             Promise.resolve({
-                audience_memberships: [{ audience_id: 100, audience_name: 'test_2' }],
+                audience_memberships: [{ audience_id: 100, audience_name: 'matching_audience' }],
             });
 
         const got = await selectBestTest(
@@ -459,6 +463,25 @@ describe('mParticle audience targeting', () => {
         );
 
         expect(got?.test).toBe(testWithAudience);
+    });
+
+    it('returns null if the user is part of an excluded audience', async () => {
+        const excludedAudienceProfile = () =>
+            Promise.resolve({
+                audience_memberships: [
+                    { audience_id: 100, audience_name: 'matching_audience' },
+                    { audience_id: 500, audience_name: 'excluded_audience' },
+                ],
+            });
+
+        const got = await selectBestTest(
+            targetingDefault,
+            [testWithAudience],
+            userDeviceType,
+            excludedAudienceProfile,
+        );
+
+        expect(got).toBeNull();
     });
 });
 
