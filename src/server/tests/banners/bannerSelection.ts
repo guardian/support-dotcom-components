@@ -192,13 +192,20 @@ const getModuleNameForVariant = (variant: BannerVariant, testName: string): stri
 const isMobileDevice = (deviceType: UserDeviceType): boolean =>
     deviceType === 'iOS' || deviceType === 'Android';
 
+// Fronts content types, see DotcomContentType in guardian/frontend
+const TWO_STEP_ALLOWED_CONTENT_TYPES: Array<BannerTargeting['contentType']> = [
+    'Network Front',
+    'Section',
+    'Tag',
+];
+
 const isTwoStepBannerAllowed = (
     targeting: BannerTargeting,
     userDeviceType: UserDeviceType,
 ): boolean =>
     targeting.countryCode === 'GB' ||
     !isMobileDevice(userDeviceType) ||
-    (targeting.contentType !== 'Article' && targeting.contentType !== 'LiveBlog');
+    TWO_STEP_ALLOWED_CONTENT_TYPES.includes(targeting.contentType);
 
 const resolveBannerStepMode = (
     variant: BannerVariant,
@@ -287,10 +294,10 @@ const matchesFrontsOnlyRequirement = (test: BannerTest, targeting: BannerTargeti
 
 /**
  * Banner behavior is controlled by bannerStepMode (OneStep, TwoStep or
- * TwoStepIfAllowed). Users outside the UK on mobile devices viewing articles or
- * liveblogs are excluded from TwoStep tests, while TwoStepIfAllowed banners are
- * converted to one-step. If bannerStepMode is absent, the legacy isCollapsible
- * value is used to preserve backwards compatibility.
+ * TwoStepIfAllowed). Users outside the UK on mobile devices viewing anything
+ * other than fronts are excluded from TwoStep tests, while TwoStepIfAllowed
+ * banners are converted to one-step. If bannerStepMode is absent, the legacy
+ * isCollapsible value is used to preserve backwards compatibility.
  *
  * This is required due to advertising restrictions outside the UK that prevent
  * the 2-step banner from being shown on mobile. CRM can do this manually per
