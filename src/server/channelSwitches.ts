@@ -23,6 +23,9 @@ export interface ChannelSwitches {
     // readers run the Gandalf journey; off means it is disabled, which is the
     // rollback path.
     enableGandalfSignInGate?: boolean;
+    // Auxia for Epics - optional for now - unused for now
+    enableAuxiaForEpics?: boolean;
+    auxiaEpicRolloutPercentage?: number;
 }
 
 export const getAuxiaBannerRolloutPercentage = (switches: ChannelSwitches): number => {
