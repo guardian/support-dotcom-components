@@ -23,16 +23,37 @@ export interface ChannelSwitches {
     // readers run the Gandalf journey; off means it is disabled, which is the
     // rollback path.
     enableGandalfSignInGate?: boolean;
+    // Auxia for Epics - optional for now - unused for now
+    enableAuxiaForEpics?: boolean;
+    auxiaEpicRolloutPercentage?: number;
 }
 
-export const getAuxiaBannerRolloutPercentage = (switches: ChannelSwitches): number => {
-    if (!switches.enableAuxiaForBanners) {
+const getGenericRolloutPercentage = (
+    isEnabled: boolean | undefined,
+    rolloutPercentage: number | undefined,
+    defaultPercentage: number,
+): number => {
+    if (!isEnabled) {
         return 0;
     }
 
-    const percentage = switches.auxiaBannerRolloutPercentage ?? 100;
+    const percentage = rolloutPercentage ?? defaultPercentage;
     return Number.isInteger(percentage) && percentage >= 0 && percentage <= 100 ? percentage : 0;
 };
+
+export const getAuxiaBannerRolloutPercentage = (switches: ChannelSwitches) =>
+    getGenericRolloutPercentage(
+        switches.enableAuxiaForBanners,
+        switches.auxiaBannerRolloutPercentage,
+        100,
+    );
+
+export const getAuxiaEpicRolloutPercentage = (switches: ChannelSwitches) =>
+    getGenericRolloutPercentage(
+        switches.enableAuxiaForEpics,
+        switches.auxiaEpicRolloutPercentage,
+        0,
+    );
 
 const getSwitches = (): Promise<ChannelSwitches> =>
     fetchS3Data('support-admin-console', `${isProd ? 'PROD' : 'CODE'}/channel-switches.json`).then(
