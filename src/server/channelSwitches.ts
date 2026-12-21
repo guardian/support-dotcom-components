@@ -29,17 +29,17 @@ export interface ChannelSwitches {
 }
 
 const getGenericRolloutPercentage = (
-        isEnabled: boolean | undefined,
-        rolloutPercentage: number | undefined,
-        defaultPercentage: number,
-    ): number => {
-        if (!isEnabled) {
-            return 0;
-        }
+    isEnabled: boolean | undefined,
+    rolloutPercentage: number | undefined,
+    defaultPercentage: number,
+): number => {
+    if (!isEnabled) {
+        return 0;
+    }
 
-        const percentage = rolloutPercentage ?? defaultPercentage;
-        return Number.isInteger(percentage) && percentage >= 0 && percentage <= 100 ? percentage : 0;
-    };
+    const percentage = rolloutPercentage ?? defaultPercentage;
+    return Number.isInteger(percentage) && percentage >= 0 && percentage <= 100 ? percentage : 0;
+};
 
 export const getAuxiaBannerRolloutPercentage = (switches: ChannelSwitches) =>
     getGenericRolloutPercentage(

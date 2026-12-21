@@ -81,7 +81,7 @@ describe('getAuxiaBannerRolloutPercentage', () => {
     });
 });
 
-const mockFetchS3DataForEpics = jest.mocked(fetchS3Data); 
+const mockFetchS3DataForEpics = jest.mocked(fetchS3Data);
 
 describe('getAuxiaEpicRolloutPercentage', () => {
     it.each([0, 10, 50, 100])('returns configured percentage %i', (percentage) => {
