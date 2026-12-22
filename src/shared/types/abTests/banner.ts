@@ -97,6 +97,17 @@ export const bannerTestFromToolSchema = testSchema.extend({
     frontsOnly: z.boolean().optional(),
     mParticleExcludeAudience: z.number().nullish(),
     mParticleTemplates: z.array(z.string()).optional(),
+    newsletterBannerData: z
+        .object({
+            identityName: z.string(),
+            image: z.object({
+                desktop: z.string(),
+                mobile: z.string(),
+                tablet: z.string().optional(),
+            }),
+            altText: z.string().optional(),
+        })
+        .optional(),
 });
 
 export type BannerTestFromTool = z.infer<typeof bannerTestFromToolSchema>;

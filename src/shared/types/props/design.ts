@@ -41,7 +41,33 @@ const choiceCardsSchema = z.object({
     kind: z.literal('ChoiceCards'),
 });
 
-const visualSchema = z.discriminatedUnion('kind', [imageSchema, choiceCardsSchema]);
+const newsletterColourFields = {
+    divider: hexColourSchema.nullish(),
+    actionColor: hexColourSchema.nullish(),
+    frequencyIconColor: hexColourSchema.nullish(),
+    emailInputTextColor: hexColourSchema.nullish(),
+    emailInputBackgroundColor: hexColourSchema.nullish(),
+    emailInputBorderColor: hexColourSchema.nullish(),
+    signupButtonBackgroundColor: hexColourSchema.nullish(),
+    signupButtonTextColor: hexColourSchema.nullish(),
+    errorColor: hexColourSchema.nullish(),
+    privacyTextColor: hexColourSchema.nullish(),
+    borderColor: hexColourSchema.nullish(),
+    toggleActiveColor: hexColourSchema.nullish(),
+    successIconColor: hexColourSchema.nullish(),
+    browseButtonColor: hexColourSchema.nullish(),
+};
+
+export const newsletterBannerVisualSchema = z.object({
+    kind: z.literal('Newsletter'),
+    ...newsletterColourFields,
+});
+
+const visualSchema = z.discriminatedUnion('kind', [
+    imageSchema,
+    choiceCardsSchema,
+    newsletterBannerVisualSchema,
+]);
 
 export const configurableDesignSchema = z.object({
     visual: visualSchema.nullish(),
@@ -137,7 +163,28 @@ interface ChoiceCardsDesign {
     pillTextColour?: HexColour;
     pillBackgroundColour?: HexColour;
 }
-type Visual = BannerDesignImage | ChoiceCardsDesign;
+export interface NewsletterBannerColours {
+    divider?: HexColour;
+    actionColor?: HexColour;
+    frequencyIconColor?: HexColour;
+    emailInputTextColor?: HexColour;
+    emailInputBackgroundColor?: HexColour;
+    emailInputBorderColor?: HexColour;
+    signupButtonBackgroundColor?: HexColour;
+    signupButtonTextColor?: HexColour;
+    errorColor?: HexColour;
+    privacyTextColor?: HexColour;
+    borderColor?: HexColour;
+    toggleActiveColor?: HexColour;
+    successIconColor?: HexColour;
+    browseButtonColor?: HexColour;
+}
+
+export interface NewsletterBannerVisual extends NewsletterBannerColours {
+    kind: 'Newsletter';
+}
+
+type Visual = BannerDesignImage | ChoiceCardsDesign | NewsletterBannerVisual;
 
 type FontSize = 'small' | 'medium' | 'large';
 
@@ -160,22 +207,7 @@ export interface ConfigurableDesign {
             articleCountText: HexColour;
             logo: HexColour;
         };
-        newsletterBanner?: {
-            divider?: HexColour;
-            actionColor?: HexColour;
-            frequencyIconColor?: HexColour;
-            emailInputTextColor?: HexColour;
-            emailInputBackgroundColor?: HexColour;
-            emailInputBorderColor?: HexColour;
-            signupButtonBackgroundColor?: HexColour;
-            signupButtonTextColor?: HexColour;
-            errorColor?: HexColour;
-            privacyTextColor?: HexColour;
-            borderColor?: HexColour;
-            toggleActiveColor?: HexColour;
-            successIconColor?: HexColour;
-            browseButtonColor?: HexColour;
-        };
+        newsletterBanner?: NewsletterBannerColours;
         highlightedText: {
             text: HexColour;
             highlight: HexColour;
