@@ -52,8 +52,6 @@ export interface PromotedNewsletter {
     status?: NewsletterApiData['status'];
     frequency: NewsletterApiData['frequency'];
     signUpDescription?: NewsletterApiData['signUpDescription'];
-    illustrationCard?: NewsletterApiData['illustrationCard'] | null;
-    illustrationSquare?: string | null;
 }
 
 export const bannerContentSchema = z.object({
@@ -115,8 +113,6 @@ export const bannerSchema = z.object({
             status: z.enum(['paused', 'cancelled', 'live', 'pending']).optional(),
             frequency: z.string(),
             signUpDescription: z.string().optional(),
-            illustrationCard: z.string().nullish(),
-            illustrationSquare: z.string().nullish(),
         })
         .nullish(),
     contributionsServiceUrl: z.string().nullish(),

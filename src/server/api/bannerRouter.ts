@@ -189,7 +189,7 @@ export const buildBannerRouter = (
                   )
                 : undefined;
 
-            let props: BannerProps = {
+            const props: BannerProps = {
                 tracking: testTracking as Tracking, // PageTracking is added client-side
                 bannerChannel: test.bannerChannel,
                 countryCode: targeting.countryCode,
@@ -214,27 +214,28 @@ export const buildBannerRouter = (
                     [],
             };
 
-            if (isNewsletterBannerTest(test)) {
-                const newsletterProps = getConfiguredNewsletterBannerProps(
-                    test,
-                    newsletterData,
-                    design,
-                    variant.bannerContent,
+            if (!isNewsletterBannerTest(test)) {
+                return { data: { module: { name: moduleName, props } } };
+            }
+
+            const newsletterProps = getConfiguredNewsletterBannerProps(
+                test,
+                newsletterData,
+                design,
+                variant.bannerContent,
+            );
+            if (!newsletterProps) {
+                logError(
+                    `Unable to build configured newsletter banner ${test.name}: missing or incompatible design, newsletter or image data`,
                 );
-                if (!newsletterProps) {
-                    logError(
-                        `Unable to build configured newsletter banner ${test.name}: missing or incompatible design, newsletter or image data`,
-                    );
-                    return { data: undefined };
-                }
-                props = { ...props, ...newsletterProps };
+                return { data: undefined };
             }
 
             return {
                 data: {
                     module: {
                         name: moduleName,
-                        props,
+                        props: { ...props, ...newsletterProps },
                     },
                 },
             };

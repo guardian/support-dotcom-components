@@ -31,8 +31,4 @@ describe('matchNewsletterTargeting', () => {
             matchNewsletterTargeting({ ...test, newsletterBannerData: undefined }, newsletters),
         ).toBe(true);
     });
-
-    it('does not infer an identity from a legacy newsletter test name', () => {
-        expect(matchNewsletterTargeting({ name: 'NEWSLETTER_LEGACY' }, newsletters)).toBe(false);
-    });
 });

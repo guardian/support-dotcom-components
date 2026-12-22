@@ -31,7 +31,7 @@ export const fetchNewsletters = async (): Promise<NewslettersByIdentityName> => 
     }
 
     const newsletters: NewslettersByIdentityName = new Map();
-    newslettersResponse.data.forEach((newsletter) => {
+    newslettersResponse.data.forEach((newsletter: NewsletterApiData) => {
         newsletters.set(newsletter.identityName, newsletter);
     });
     return newsletters;
@@ -41,9 +41,8 @@ export const buildNewslettersReloader = (): Promise<ValueReloader<NewslettersByI
     // Initialise with an empty Map. This means an outage of the newsletters API does not stop SDC from starting, but newsletters messaging will not work
     Promise.resolve(new ValueReloader(new Map(), fetchNewsletters, 5 * 60));
 
-export const isNewsletterBannerTest = (
-    test: Pick<BannerTest, 'name' | 'newsletterBannerData'>,
-): boolean => test.newsletterBannerData !== undefined || test.name.startsWith('NEWSLETTER_');
+export const isNewsletterBannerTest = (test: Pick<BannerTest, 'newsletterBannerData'>): boolean =>
+    test.newsletterBannerData !== undefined;
 
 export const getNewsletterForTest = (
     test: Pick<BannerTest, 'newsletterBannerData'>,
@@ -61,8 +60,6 @@ const promotedNewsletter = (
     status: newsletter.status,
     frequency: newsletter.frequency,
     signUpDescription: bannerContent?.paragraphs?.join(' '),
-    illustrationCard: newsletter.illustrationCard,
-    illustrationSquare: newsletter.illustrationSquare,
 });
 
 export const getConfiguredNewsletterBannerProps = (

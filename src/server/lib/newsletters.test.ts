@@ -33,6 +33,8 @@ describe('getConfiguredNewsletterBannerProps', () => {
                 name: 'API name',
                 frequency: 'Daily',
                 signUpDescription: 'API description',
+                illustrationCard: 'https://example.com/card',
+                illustrationSquare: 'https://example.com/square',
             } as NewsletterData,
         ],
     ]);
@@ -72,6 +74,8 @@ describe('getConfiguredNewsletterBannerProps', () => {
                 signUpDescription: 'First Second',
             },
         });
+        expect(result?.promotedNewsletter).not.toHaveProperty('illustrationCard');
+        expect(result?.promotedNewsletter).not.toHaveProperty('illustrationSquare');
     });
 
     it('falls back to the desktop image when optional settings are absent', () => {
