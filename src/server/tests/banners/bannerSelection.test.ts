@@ -68,7 +68,7 @@ const getBannerDeployTimesReloader = (
               }),
     });
 
-const userDeviceType = 'Desktop';
+const userDeviceType = 'Desktop' as const;
 const banditData: BanditData[] = [];
 
 describe('selectBannerTest', () => {
@@ -242,31 +242,6 @@ describe('selectBannerTest', () => {
             expect(result).toBeNull();
         });
 
-        it('uses NewsletterBanner as the module name for newsletter tests', async () => {
-            const result = await selectBannerTest({
-                targeting: {
-                    ...targeting,
-                    countryCode: 'US',
-                    weeklyArticleHistory: [{ week: 18330, count: 6 }],
-                },
-                userDeviceType,
-                tests: [{ ...test, name: 'NEWSLETTER_STAKES' }],
-                bannerDeployTimes,
-                enableHardcodedBannerTests,
-                enableScheduledDeploys,
-                banditData,
-                getMParticleProfile,
-                now,
-                forcedTestVariant: undefined,
-                checkAuxiaSuppression,
-                newsletters: new Map([
-                    ['the-stakes-2026', { identityName: 'the-stakes-2026' } as NewsletterData],
-                ]),
-            });
-
-            expect(result?.moduleName).toBe('NewsletterBanner');
-        });
-
         it('skips a newsletter test when newsletter data is unresolved', async () => {
             const result = await selectBannerTest({
                 targeting: {
@@ -275,7 +250,20 @@ describe('selectBannerTest', () => {
                     weeklyArticleHistory: [{ week: 18330, count: 6 }],
                 },
                 userDeviceType,
-                tests: [{ ...test, name: 'NEWSLETTER_STAKES' }, test],
+                tests: [
+                    {
+                        ...test,
+                        name: 'newsletter-test',
+                        newsletterBannerData: {
+                            identityName: 'daily',
+                            image: {
+                                desktop: 'https://example.com/desktop.jpg',
+                                mobile: 'https://example.com/mobile.jpg',
+                            },
+                        },
+                    },
+                    test,
+                ],
                 bannerDeployTimes,
                 enableHardcodedBannerTests,
                 enableScheduledDeploys,
@@ -288,6 +276,42 @@ describe('selectBannerTest', () => {
             });
 
             expect(result?.test.name).toBe('test');
+        });
+
+        it('selects a configured newsletter without requiring a name prefix, including preview', async () => {
+            const configured = {
+                ...test,
+                newsletterBannerData: {
+                    identityName: 'daily',
+                    image: {
+                        desktop: 'https://example.com/desktop.jpg',
+                        mobile: 'https://example.com/mobile.jpg',
+                    },
+                },
+            };
+            const options = {
+                targeting: { ...targeting, weeklyArticleHistory: [{ week: 18330, count: 6 }] },
+                userDeviceType,
+                tests: [configured],
+                bannerDeployTimes,
+                enableHardcodedBannerTests,
+                enableScheduledDeploys,
+                banditData,
+                getMParticleProfile,
+                now,
+                checkAuxiaSuppression,
+                newsletters: new Map([['daily', { identityName: 'daily' } as NewsletterData]]),
+            };
+            expect((await selectBannerTest(options))?.moduleName).toBe('NewsletterBanner');
+            expect(
+                (
+                    await selectBannerTest({
+                        ...options,
+                        previewTestVariant: { testName: 'test', variantName: 'variant' },
+                    })
+                )?.moduleName,
+            ).toBe('NewsletterBanner');
+            expect(await selectBannerTest({ ...options, newsletters: new Map() })).toBeNull();
         });
 
         it('returns test if regionTargeting (country code) matches country code from payload (targeting)', async () => {

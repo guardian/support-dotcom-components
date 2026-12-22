@@ -48,7 +48,7 @@ export interface BannerContent {
 export interface PromotedNewsletter {
     listId: NewsletterApiData['listId'];
     identityName: NewsletterApiData['identityName'];
-    name: NewsletterApiData['name'];
+    name?: NewsletterApiData['name'];
     status?: NewsletterApiData['status'];
     frequency: NewsletterApiData['frequency'];
     signUpDescription?: NewsletterApiData['signUpDescription'];
@@ -111,7 +111,7 @@ export const bannerSchema = z.object({
         .object({
             listId: z.number(),
             identityName: z.string(),
-            name: z.string(),
+            name: z.string().optional(),
             status: z.enum(['paused', 'cancelled', 'live', 'pending']).optional(),
             frequency: z.string(),
             signUpDescription: z.string().optional(),
