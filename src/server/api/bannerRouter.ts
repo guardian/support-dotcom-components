@@ -28,7 +28,7 @@ import { getArticleViewCounts } from '../lib/history';
 import type { MParticle, MParticleProfile } from '../lib/mParticle';
 import { substituteMParticleTemplateInBannerVariant } from '../lib/mParticleTemplates';
 import type { NewslettersByIdentityName } from '../lib/newsletters';
-import { getPromotedNewsletterForTest } from '../lib/newsletters';
+import { getConfiguredNewsletterBannerProps, isNewsletterBannerTest } from '../lib/newsletters';
 import type { Okta } from '../lib/okta';
 import type { Params } from '../lib/params';
 import { getQueryParams } from '../lib/params';
@@ -36,7 +36,6 @@ import { getPromotionsForCountry, type PromotionsCache } from '../lib/promotions
 import { filterTestsForSensitiveContent, pageIdIsExcluded } from '../lib/targeting';
 import { buildBannerCampaignCode } from '../lib/tracking';
 import { bodyContainsAllFields, interactionRateLimiter } from '../middleware';
-import { newsletterBannerOverrides } from '../newsletterBannerOverrides';
 import type { ProductCatalog } from '../productCatalog';
 import type { BanditData } from '../selection/banditData';
 import type { BannerDeployTimesProvider } from '../tests/banners/bannerDeployTimes';
@@ -44,6 +43,7 @@ import { selectBannerTest } from '../tests/banners/bannerSelection';
 import { getDesignForVariant } from '../tests/banners/channelBannerTests';
 import type { Debug } from '../tests/epics/epicSelection';
 import { inExclusions } from '../utils/channelExclusionsMatcher';
+import { logError } from '../utils/logging';
 import type { ValueProvider } from '../utils/valueReloader';
 
 interface BannerDataResponse {
@@ -214,23 +214,28 @@ export const buildBannerRouter = (
                     [],
             };
 
-            const responseProps = test.name.startsWith('NEWSLETTER_')
-                ? {
-                      ...props,
-                      ...newsletterBannerOverrides(test.name),
-                      promotedNewsletter: getPromotedNewsletterForTest(
-                          test.name,
-                          newsletterData,
-                          variant.bannerContent,
-                      ),
-                  }
-                : props;
+            if (!isNewsletterBannerTest(test)) {
+                return { data: { module: { name: moduleName, props } } };
+            }
+
+            const newsletterProps = getConfiguredNewsletterBannerProps(
+                test,
+                newsletterData,
+                design,
+                variant.bannerContent,
+            );
+            if (!newsletterProps) {
+                logError(
+                    `Unable to build configured newsletter banner ${test.name}: missing or incompatible design, newsletter or image data`,
+                );
+                return { data: undefined };
+            }
 
             return {
                 data: {
                     module: {
                         name: moduleName,
-                        props: responseProps,
+                        props: { ...props, ...newsletterProps },
                     },
                 },
             };

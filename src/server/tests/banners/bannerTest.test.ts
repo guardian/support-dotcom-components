@@ -37,6 +37,26 @@ describe('bannerTestFromToolSchema mParticle exclusion audience', () => {
     });
 });
 
+describe('newsletter banner configuration', () => {
+    it('preserves RRCP newsletter settings', () => {
+        const newsletterBannerData = {
+            identityName: 'daily',
+            image: {
+                desktop: 'https://example.com/desktop.jpg',
+                mobile: 'https://example.com/mobile.jpg',
+                tablet: 'https://example.com/tablet.jpg',
+            },
+            altText: 'Image description',
+        };
+        expect(
+            bannerTestFromToolSchema.parse({
+                ...bannerTestConfig,
+                newsletterBannerData,
+            }),
+        ).toMatchObject({ newsletterBannerData });
+    });
+});
+
 describe('readerRevenueRegionFromCountryCode', () => {
     it('should return a region', () => {
         const unitedKingdom = readerRevenueRegionFromCountryCode('GB');

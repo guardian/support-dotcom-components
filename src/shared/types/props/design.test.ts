@@ -69,6 +69,33 @@ describe('choice card opacity schema', () => {
         expect(result.success).toBe(true);
     });
 
+    it('accepts newsletter designs with standard banner colours', () => {
+        const design = {
+            visual: { kind: 'Newsletter', actionColor: validColour },
+            colours: {
+                basic: { background: validColour, bodyText: validColour, headerText: validColour },
+                highlightedText: { text: validColour, highlight: validColour },
+                primaryCta: { default: { text: validColour, background: validColour } },
+                secondaryCta: { default: { text: validColour, background: validColour } },
+                closeButton: { default: { text: validColour, background: validColour } },
+                ticker: {
+                    filledProgress: validColour,
+                    progressBarBackground: validColour,
+                    headlineColour: validColour,
+                    totalColour: validColour,
+                    goalColour: validColour,
+                },
+            },
+        };
+        expect(configurableDesignSchema.parse(design).visual).toEqual(design.visual);
+        expect(
+            configurableDesignSchema.safeParse({
+                ...design,
+                visual: { kind: 'Newsletter', actionColor: 'invalid' },
+            }).success,
+        ).toBe(false);
+    });
+
     it('accepts omitted opacity values', () => {
         expect(parseChoiceCardOpacity({}).success).toBe(true);
     });

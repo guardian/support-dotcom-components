@@ -2,7 +2,13 @@ import type {
     NewsletterApiData,
     NewslettersApiAllNewslettersResponse,
 } from '@guardian/newsletter-types';
-import type { BannerContent } from '../../shared/types';
+import type {
+    BannerContent,
+    BannerTest,
+    ConfigurableDesign,
+    PromotedNewsletter,
+} from '../../shared/types';
+import { newsletterBannerVisualSchema } from '../../shared/types';
 import { ValueReloader } from '../utils/valueReloader';
 
 export type NewsletterData = NewsletterApiData & {
@@ -12,13 +18,6 @@ export type NewsletterData = NewsletterApiData & {
 export type NewslettersByIdentityName = Map<string, NewsletterData>;
 
 const newsletterApiUrl = 'https://newsletters.guardianapis.com/api/newsletters';
-
-const newsletterIdentityNameByTestName = new Map<string, string>([
-    ['NEWSLETTER_STAKES', 'the-stakes-2026'],
-]);
-
-export const isNazaNewsletterTest = (testName: string): boolean =>
-    testName.startsWith('NEWSLETTER_NAZA');
 
 export const fetchNewsletters = async (): Promise<NewslettersByIdentityName> => {
     const response = await fetch(newsletterApiUrl);
@@ -32,7 +31,7 @@ export const fetchNewsletters = async (): Promise<NewslettersByIdentityName> => 
     }
 
     const newsletters: NewslettersByIdentityName = new Map();
-    newslettersResponse.data.forEach((newsletter) => {
+    newslettersResponse.data.forEach((newsletter: NewsletterApiData) => {
         newsletters.set(newsletter.identityName, newsletter);
     });
     return newsletters;
@@ -42,45 +41,77 @@ export const buildNewslettersReloader = (): Promise<ValueReloader<NewslettersByI
     // Initialise with an empty Map. This means an outage of the newsletters API does not stop SDC from starting, but newsletters messaging will not work
     Promise.resolve(new ValueReloader(new Map(), fetchNewsletters, 5 * 60));
 
-export const getNewsletterForTestName = (
-    testName: string,
-    newsletters: NewslettersByIdentityName,
-): NewsletterData | undefined => {
-    const identityName = isNazaNewsletterTest(testName)
-        ? 'documentaries'
-        : newsletterIdentityNameByTestName.get(testName);
+export const isNewsletterBannerTest = (test: Pick<BannerTest, 'newsletterBannerData'>): boolean =>
+    test.newsletterBannerData !== undefined;
 
-    if (identityName) {
-        return newsletters.get(identityName);
-    }
-};
-
-export const getPromotedNewsletterForTest = (
-    testName: string,
+export const getNewsletterForTest = (
+    test: Pick<BannerTest, 'newsletterBannerData'>,
     newsletters: NewslettersByIdentityName,
+): NewsletterData | undefined =>
+    test.newsletterBannerData ? newsletters.get(test.newsletterBannerData.identityName) : undefined;
+
+const promotedNewsletter = (
+    newsletter: NewsletterData,
     bannerContent?: BannerContent,
-) => {
-    const newsletter = getNewsletterForTestName(testName, newsletters);
-    if (!newsletter) {
+): PromotedNewsletter => ({
+    listId: newsletter.listId,
+    identityName: newsletter.identityName,
+    name: bannerContent?.heading,
+    status: newsletter.status,
+    frequency: newsletter.frequency,
+    signUpDescription: bannerContent?.paragraphs?.join(' '),
+});
+
+export const getConfiguredNewsletterBannerProps = (
+    test: Pick<BannerTest, 'newsletterBannerData'>,
+    newsletters: NewslettersByIdentityName,
+    design: ConfigurableDesign | undefined,
+    bannerContent?: BannerContent,
+): { design: ConfigurableDesign; promotedNewsletter: PromotedNewsletter } | undefined => {
+    const data = test.newsletterBannerData;
+    const image = data?.image;
+    const newsletter = getNewsletterForTest(test, newsletters);
+    const isValidHttpsUrl = (value: string | undefined): value is string => {
+        if (!value?.trim()) {
+            return false;
+        }
+        try {
+            return new URL(value).protocol === 'https:';
+        } catch {
+            return false;
+        }
+    };
+    if (
+        !design ||
+        !newsletter ||
+        !data?.identityName.trim() ||
+        !isValidHttpsUrl(image?.desktop) ||
+        !isValidHttpsUrl(image.mobile) ||
+        (image.tablet?.trim() && !isValidHttpsUrl(image.tablet))
+    ) {
         return undefined;
     }
 
-    const isNaza = isNazaNewsletterTest(testName);
+    const visual = newsletterBannerVisualSchema.safeParse(design.visual);
+    if (!visual.success) {
+        return undefined;
+    }
+
+    const newsletterColours = Object.fromEntries(
+        Object.entries(visual.data).filter(([key, colour]) => key !== 'kind' && colour != null),
+    );
 
     return {
-        listId: newsletter.listId,
-        identityName: newsletter.identityName,
-        name: isNaza ? (bannerContent?.heading ?? newsletter.name) : newsletter.name,
-        status: newsletter.status,
-        frequency: newsletter.frequency,
-        signUpDescription:
-            isNaza && bannerContent?.paragraphs?.length
-                ? bannerContent.paragraphs.join(' ')
-                : newsletter.signUpDescription,
-        illustrationCard: newsletter.illustrationCard,
-        illustrationSquare:
-            testName === 'NEWSLETTER_STAKES'
-                ? 'https://uploads.guim.co.uk/2026/10/30/The_Stakes_image_Mobile.png'
-                : newsletter.illustrationSquare,
+        design: {
+            ...design,
+            colours: { ...design.colours, newsletterBanner: newsletterColours },
+            headerImage: {
+                desktopUrl: image.desktop,
+                mobileUrl: image.mobile,
+                tabletUrl: image.tablet?.trim() ? image.tablet : image.desktop,
+                altText: data.altText ?? '',
+            },
+        },
+        promotedNewsletter: promotedNewsletter(newsletter, bannerContent),
     };
 };

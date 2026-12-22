@@ -20,6 +20,7 @@ import { matchesHoldbackRequirement } from '../../lib/holdbackTargeting';
 import type { MParticleProfile } from '../../lib/mParticle';
 import { matchesMParticleTemplates } from '../../lib/mParticleTemplates';
 import type { NewslettersByIdentityName } from '../../lib/newsletters';
+import { isNewsletterBannerTest } from '../../lib/newsletters';
 import { matchNewsletterTargeting } from '../../lib/newsletterTargeting';
 import type { TestVariant } from '../../lib/params';
 import {
@@ -177,8 +178,8 @@ export const canShowBannerAgain = (
 const DESIGNABLE_BANNER_TEMPLATE_NAME = 'DesignableBanner';
 const NEWSLETTER_BANNER_TEMPLATE_NAME = 'NewsletterBanner';
 
-const getModuleNameForVariant = (variant: BannerVariant, testName: string): string => {
-    if (testName.startsWith('NEWSLETTER_')) {
+const getModuleNameForVariant = (variant: BannerVariant, test: BannerTest): string => {
+    if (isNewsletterBannerTest(test)) {
         return NEWSLETTER_BANNER_TEMPLATE_NAME;
     }
 
@@ -255,7 +256,7 @@ const getForcedVariant = (
         return {
             test,
             variant: resolvedVariant,
-            moduleName: getModuleNameForVariant(resolvedVariant, test.name),
+            moduleName: getModuleNameForVariant(resolvedVariant, test),
         };
     }
     return null;
@@ -445,7 +446,7 @@ export const selectBannerTest = async ({
                 selection = {
                     test: result.test,
                     variant,
-                    moduleName: getModuleNameForVariant(variant, result.test.name),
+                    moduleName: getModuleNameForVariant(variant, result.test),
                     targetingAbTest: targetingTest ? targetingTest.test : undefined,
                 };
                 break;
