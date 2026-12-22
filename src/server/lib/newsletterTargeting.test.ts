@@ -11,12 +11,11 @@ describe('matchNewsletterTargeting', () => {
     ]);
 
     it('matches non-newsletter tests', () => {
-        expect(matchNewsletterTargeting({ name: 'banner-test' }, new Map())).toBe(true);
+        expect(matchNewsletterTargeting({}, new Map())).toBe(true);
     });
 
     it('matches only when the configured newsletter is available', () => {
         const test = {
-            name: 'newsletter-test',
             newsletterBannerData: {
                 identityName: 'daily',
                 image: {
