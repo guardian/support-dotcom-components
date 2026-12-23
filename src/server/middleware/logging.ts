@@ -1,3 +1,4 @@
+import { hrtime } from 'node:process';
 import type express from 'express';
 import { logger } from '../utils/logging';
 
@@ -24,11 +25,12 @@ export const logging = (
     res: express.Response<unknown, LoggingLocals>,
     next: express.NextFunction,
 ): void => {
-    const startTime = process.hrtime();
+    const startTime = hrtime.bigint();
 
     res.on('finish', () => {
-        const [seconds, nanoseconds] = process.hrtime(startTime);
-        const responseTimeMs = seconds * 1000 + nanoseconds / 1e6;
+        const endTime = hrtime.bigint();
+        const responseTimeNs = endTime - startTime;
+        const responseTimeMs = Number(responseTimeNs) / 1_000_000;
 
         logger.info({
             status: res.statusCode,
@@ -41,6 +43,7 @@ export const logging = (
             userAgent: isServerError(res.statusCode) ? req.headers['user-agent'] : undefined,
             epicSuperMode: res.locals.epicSuperMode,
             responseTimeInMs: Math.round(responseTimeMs),
+            responseTimeInNs: Math.round(Number(responseTimeNs)),
             auxiaTreatmentId: res.locals.auxiaTreatmentId,
             auxiaTreatmentTrackingId: res.locals.auxiaTreatmentTrackingId,
             auxiaInteractionType: res.locals.auxiaInteractionType,
