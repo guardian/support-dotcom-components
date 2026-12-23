@@ -3,6 +3,7 @@ import {
     getArticleViewCountByMultipleTagForWeeks,
     getArticleViewCountForWeeks,
     getArticleViewCounts,
+    getReaderFrequencyType,
     getWeeksInWindow,
     historyWithinArticlesViewedSettings,
 } from './history';
@@ -323,5 +324,52 @@ describe(' historyWithinArticlesViewedSettings ', () => {
                   );
 
         expect(viewCountForWeeks).toBe(53);
+    });
+});
+
+describe('getReaderFrequencyType', () => {
+    // Pass the current date into the tested function so the checks can be made
+    // against a fixed date.
+    const rightNow = new Date('2020-03-16T09:30:00');
+    const numWeeks = 52;
+
+    it('should return topReader as true', () => {
+        const history = [
+            { week: 18330, count: 25 },
+            { week: 18323, count: 15 },
+            { week: 18316, count: 17 },
+        ];
+
+        const viewCount = getArticleViewCountForWeeks(history, numWeeks, rightNow);
+        const got = getReaderFrequencyType(viewCount);
+        expect(got.topReader).toBe(true);
+        expect(got.megaTopReader).toBe(false);
+    });
+
+    it('should return mega-top-reader as true', () => {
+        const history = [
+            { week: 18330, count: 50 },
+            { week: 18323, count: 100 },
+            { week: 18316, count: 100 },
+        ];
+
+        const viewCount = getArticleViewCountForWeeks(history, numWeeks, rightNow);
+        const got = getReaderFrequencyType(viewCount);
+        expect(got.topReader).toBe(false);
+        expect(got.megaTopReader).toBe(true);
+    });
+
+    it('should return top-reader and mega-top-reader as false', () => {
+        const history = [
+            { week: 18330, count: 5 },
+            { week: 18323, count: 5 },
+            { week: 18316, count: 5 },
+            { week: 18309, count: 5 },
+        ];
+
+        const viewCount = getArticleViewCountForWeeks(history, numWeeks, rightNow);
+        const got = getReaderFrequencyType(viewCount);
+        expect(got.topReader).toBe(false);
+        expect(got.megaTopReader).toBe(false);
     });
 });
