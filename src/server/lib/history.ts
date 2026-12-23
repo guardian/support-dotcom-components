@@ -2,6 +2,7 @@ import { getMondayFromDate } from '../../shared/lib';
 import type {
     ArticleCounts,
     ArticlesViewedSettings,
+    ReaderFrequencyType,
     WeeklyArticleHistory,
     WeeklyArticleLog,
 } from '../../shared/types';
@@ -105,4 +106,11 @@ export const historyWithinArticlesViewedSettings = (
     const maxViewsOk = maxViews ? viewCountForWeeks <= maxViews : true;
 
     return minViewsOk && maxViewsOk;
+};
+
+export const getReaderFrequencyType = (viewCount: number): ReaderFrequencyType => {
+    return {
+        topReader: viewCount >= 50 && viewCount < 250,
+        megaTopReader: viewCount >= 250,
+    };
 };

@@ -189,3 +189,8 @@ export const pageContextTargetingSchema = z.object({
 });
 
 export type PageContextTargeting = z.infer<typeof pageContextTargetingSchema>;
+
+export type ReaderFrequencyType = {
+    topReader: boolean;
+    megaTopReader: boolean;
+};
